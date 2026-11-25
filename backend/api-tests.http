@@ -1,0 +1,44 @@
+### Pruebas de API RESTful - TechStore (Sesion 05 - REST Client)
+@baseUrl = http://localhost:4000/api/v1
+
+### 1. Estado del sistema (Modulos nativos os / process)
+GET {{baseUrl}}/sistema/estado
+
+### 2. Listar productos paginados (200 OK)
+GET {{baseUrl}}/productos?page=1&limit=6
+
+### 3. Buscar productos por categoria y texto
+GET {{baseUrl}}/productos?categoria=Perifericos&q=teclado
+
+### 4. Obtener detalle de producto (200 OK / 404 Not Found)
+GET {{baseUrl}}/productos/prod-teclado-k2
+
+### 5. Login Admin (devuelve JWT)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@techstore.pe",
+  "clave": "Admin123!"
+}
+
+### 6. Crear producto protegido (requiere Bearer token de admin -> 201 Created)
+POST {{baseUrl}}/productos
+Content-Type: application/json
+Authorization: Bearer REEMPLAZAR_CON_TOKEN_ADMIN
+
+{
+  "nombre": "Webcam 4K StreamCam",
+  "descripcion": "Camara 4K con enfoque automatico y microfono dual.",
+  "precio": 349,
+  "categoria": "Accesorios",
+  "stock": 14
+}
+
+### 7. Exportar catalogo CSV mediante Streams (Sesion 03)
+GET {{baseUrl}}/reportes/productos/csv
+Authorization: Bearer REEMPLAZAR_CON_TOKEN_ADMIN
+
+### 8. Exportar catalogo CSV comprimido con Gzip (pipeline + zlib)
+GET {{baseUrl}}/reportes/productos/csv?gzip=true
+Authorization: Bearer REEMPLAZAR_CON_TOKEN_ADMIN

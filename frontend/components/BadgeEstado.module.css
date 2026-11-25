@@ -1,0 +1,47 @@
+/* CSS Module encapsulado para etiquetas de estado (Sesion 11) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+}
+
+.disponible {
+  background-color: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.disponible .dot {
+  background-color: #10b981;
+}
+
+.bajo {
+  background-color: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.bajo .dot {
+  background-color: #f59e0b;
+}
+
+.agotado {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.agotado .dot {
+  background-color: #ef4444;
+}

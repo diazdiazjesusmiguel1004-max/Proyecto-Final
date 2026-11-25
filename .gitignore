@@ -1,0 +1,22 @@
+# Dependencias (NUNCA subir node_modules - Sesion 02)
+node_modules/
+
+# Variables de entorno (NUNCA subir credenciales - Sesion 06)
+.env
+.env.local
+.env*.local
+
+# Builds de Next.js
+.next/
+out/
+
+# Logs y archivos temporales
+*.log
+backend/logs/
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/data/store.json
+
+# OS
+.DS_Store
+Thumbs.db
