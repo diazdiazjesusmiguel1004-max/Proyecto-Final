@@ -53,7 +53,7 @@ export default async function DetalleProductoPage({ params }) {
             <div>
               <h1 className="text-2xl font-bold text-slate-900">{producto.nombre}</h1>
               <p className="text-xs font-mono text-slate-400 mt-1">
-                SKU: {producto.sku} · Renderizado SSR en vivo
+                SKU: {producto.sku}
               </p>
             </div>
 

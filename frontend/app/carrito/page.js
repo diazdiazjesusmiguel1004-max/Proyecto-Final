@@ -67,7 +67,7 @@ export default function CarritoPage() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Carrito de compras</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Renderizado CSR · Los datos del carrito son privados del usuario.
+          Revisa tus productos y confirma tu direccion de entrega.
         </p>
       </div>
 

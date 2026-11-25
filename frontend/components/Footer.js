@@ -9,22 +9,22 @@ export default function Footer() {
             Tech<span className="text-teal-700">Store</span>
           </p>
           <p className="text-xs text-slate-500 mt-1">
-            Proyecto Final — Desarrollo de Aplicaciones Web Avanzado (Tecsup C24)
+            Hardware y perifericos de precision · Lima, Peru
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-5 text-xs text-slate-600">
           <Link href="/productos" className="hover:text-teal-700">
-            Catalogo (ISR)
+            Catalogo
           </Link>
           <Link href="/nosotros" className="hover:text-teal-700">
-            Arquitectura (SSG)
+            Nosotros
           </Link>
-          <Link href="/api/health" className="hover:text-teal-700">
-            API Health
+          <Link href="/carrito" className="hover:text-teal-700">
+            Carrito
           </Link>
           <Link href="/panel" className="hover:text-teal-700">
-            Panel Privado
+            Mi Cuenta
           </Link>
         </div>
       </div>

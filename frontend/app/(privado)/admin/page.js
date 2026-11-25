@@ -158,7 +158,7 @@ export default function AdminPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-teal-700" />
-            Exportar CSV (Stream)
+            Exportar CSV
           </button>
           <button
             type="button"
@@ -168,7 +168,7 @@ export default function AdminPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             <FileArchive className="w-3.5 h-3.5 text-teal-700" />
-            CSV Comprimido (.gz)
+            Exportar .csv.gz
           </button>
           <button
             type="button"
@@ -176,7 +176,7 @@ export default function AdminPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             <Activity className="w-3.5 h-3.5 text-teal-700" />
-            Log de Eventos
+            Descargar logs
           </button>
         </div>
       </div>
@@ -302,7 +302,7 @@ export default function AdminPage() {
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1 flex items-center gap-1">
-              <Upload className="w-3.5 h-3.5" /> Imagen (opcional · Multer)
+              <Upload className="w-3.5 h-3.5" /> Imagen del producto (opcional)
             </label>
             <input
               type="file"

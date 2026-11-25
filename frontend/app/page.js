@@ -28,15 +28,14 @@ export default async function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
             <span className="inline-block text-xs font-mono font-medium text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full">
-              Coleccion 2026 · Hardware para Desarrolladores
+              Nueva Coleccion 2026 · Envio a todo el Peru
             </span>
             <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.1]">
               Equipa tu escritorio con herramientas pensadas para durar.
             </h1>
             <p className="text-base text-slate-600 max-w-xl leading-relaxed">
-              Teclados mecanicos, monitores calibrados y perifericos de precision.
-              Construido con arquitectura full-stack Express + Next.js App Router,
-              autenticacion JWT/NextAuth y exportacion por Streams.
+              Teclados mecanicos, monitores 4K calibrados, audio de estudio y
+              perifericos ergonomicos seleccionados para quienes pasan horas creando.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
@@ -50,7 +49,7 @@ export default async function HomePage() {
                 href="/nosotros"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-slate-300 text-slate-800 text-sm font-medium hover:bg-slate-50 transition"
               >
-                Ver arquitectura del proyecto
+                Conoce TechStore
               </Link>
             </div>
           </div>
@@ -91,18 +90,18 @@ export default async function HomePage() {
           <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-start gap-3.5">
             <ShieldCheck className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Seguridad de extremo a extremo</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Garantia oficial de 12 meses</h3>
               <p className="text-xs text-slate-600 mt-1">
-                Sesiones httpOnly con NextAuth.js, hashing bcrypt y autorizacion por roles.
+                Todos nuestros productos cuentan con respaldo directo y soporte tecnico local.
               </p>
             </div>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-start gap-3.5">
             <Zap className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Renderizado hibrido</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Stock verificado al instante</h3>
               <p className="text-xs text-slate-600 mt-1">
-                Combina SSG, ISR, SSR y CSR en una sola aplicacion Next.js App Router.
+                Disponibilidad real en almacen para que tu pedido salga sin demoras.
               </p>
             </div>
           </div>
@@ -115,7 +114,7 @@ export default async function HomePage() {
           <div>
             <h2 className="text-2xl font-bold text-slate-900">Productos destacados</h2>
             <p className="text-sm text-slate-600 mt-1">
-              Renderizados en servidor con ISR (revalidacion cada 60 segundos).
+              Los favoritos de nuestra comunidad para oficina y home office.
             </p>
           </div>
           <Link
@@ -156,7 +155,7 @@ export default async function HomePage() {
               Recibe avisos de reposicion y novedades
             </h3>
             <p className="text-sm text-slate-600 mt-1">
-              Procesado mediante Route Handler integrado de Next.js (/api/newsletter).
+              Enterate primero cuando lleguen nuevos lotes y descuentos exclusivos.
             </p>
           </div>
           <NewsletterForm />

@@ -42,7 +42,7 @@ export default function LoginPage() {
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Iniciar sesion</h1>
           <p className="text-sm text-slate-500">
-            Autenticacion segura con NextAuth.js (cookies httpOnly) + JWT.
+            Accede a tu cuenta para revisar tus pedidos y continuar comprando.
           </p>
         </div>
 

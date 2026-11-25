@@ -4,9 +4,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: "TechStore | Hardware y Perifericos para Desarrolladores",
+  title: "TechStore | Hardware y Perifericos de Precision",
   description:
-    "Tienda online full-stack construida con Node.js, Express, Mongoose, JWT, Streams y Next.js App Router — Proyecto Final Tecsup.",
+    "Tienda especializada en teclados mecanicos, monitores calibrados, audio de estudio y perifericos para profesionales en Peru.",
 };
 
 export default function RootLayout({ children }) {
