@@ -163,4 +163,84 @@ async function perfil(req, res) {
   return res.json({ usuario: req.usuario });
 }
 
-module.exports = { registrar, login, logout, perfil };
+// Sincroniza usuarios de Google/GitHub OAuth con MongoDB y emite JWT (Sesiones 06, 07 y 13)
+async function oauthLogin(req, res, next) {
+  try {
+    const expectedSecret =
+      process.env.OAUTH_SYNC_SECRET || "techstore-oauth-sync-secret-2026";
+    if (req.headers["x-oauth-secret"] !== expectedSecret) {
+      return res.status(401).json({ error: "No autorizado para sincronizacion OAuth" });
+    }
+
+    const { nombre, email, proveedor = "google", avatar = "" } = req.body;
+    if (!email) {
+      return res.status(400).json({ error: "El correo de OAuth es obligatorio" });
+    }
+
+    const emailNorm = String(email).trim().toLowerCase();
+    const nombreFinal = String(nombre || emailNorm.split("@")[0]).trim();
+
+    if (isMongoConnected()) {
+      let usuario = await Usuario.findOne({ email: emailNorm });
+      if (!usuario) {
+        usuario = await Usuario.create({
+          nombre: nombreFinal,
+          email: emailNorm,
+          proveedor,
+          avatar,
+          rol: "usuario",
+        });
+        storeEvents.emit("usuario:registrado", {
+          id: String(usuario._id),
+          email: usuario.email,
+          proveedor,
+        });
+      } else {
+        usuario.nombre = nombreFinal;
+        if (avatar) usuario.avatar = avatar;
+        if (usuario.proveedor === "local") usuario.proveedor = proveedor;
+        await usuario.save();
+      }
+
+      const { token, payload } = emitirTokens(usuario);
+      return res.json({ token, usuario: payload });
+    }
+
+    const store = await leerStore();
+    let usuario = store.usuarios.find((u) => u.email === emailNorm);
+    const now = new Date().toISOString();
+    if (!usuario) {
+      usuario = {
+        _id: generarId("usr"),
+        nombre: nombreFinal,
+        email: emailNorm,
+        clave: null,
+        proveedor,
+        avatar,
+        rol: "usuario",
+        activo: true,
+        createdAt: now,
+        updatedAt: now,
+      };
+      store.usuarios.push(usuario);
+      await guardarStore(store);
+      storeEvents.emit("usuario:registrado", {
+        id: usuario._id,
+        email: usuario.email,
+        proveedor,
+      });
+    } else {
+      usuario.nombre = nombreFinal;
+      if (avatar) usuario.avatar = avatar;
+      usuario.updatedAt = now;
+      await guardarStore(store);
+    }
+
+    const { token, payload } = emitirTokens(usuario);
+    return res.json({ token, usuario: payload });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { registrar, login, logout, perfil, oauthLogin };

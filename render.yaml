@@ -12,6 +12,8 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
+      - key: OAUTH_SYNC_SECRET
+        sync: false
       - key: MONGO_URI
         sync: false
       - key: FRONTEND_URL

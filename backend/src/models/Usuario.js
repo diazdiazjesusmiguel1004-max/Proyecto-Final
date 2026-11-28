@@ -12,7 +12,13 @@ const usuarioSchema = new Schema(
       trim: true,
       index: true,
     },
-    clave: { type: String, required: true, select: false },
+    clave: { type: String, required: false, select: false, default: null },
+    proveedor: {
+      type: String,
+      enum: ["local", "google", "github"],
+      default: "local",
+    },
+    avatar: { type: String, default: "" },
     rol: {
       type: String,
       enum: ["usuario", "admin"],

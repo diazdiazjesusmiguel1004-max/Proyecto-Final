@@ -83,4 +83,28 @@ git push -u origin main
    - `NEXT_PUBLIC_BACKEND_ORIGIN` = `https://techstore-api.onrender.com`
    - `NEXTAUTH_URL` = `https://tu-app.vercel.app`
    - `NEXTAUTH_SECRET` = *(una cadena larga aleatoria)*
+   - `OAUTH_SYNC_SECRET` = *(mismo valor que en Render)*
+   - `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` *(ver seccion OAuth)*
+   - `GITHUB_CLIENT_ID` y `GITHUB_CLIENT_SECRET` *(ver seccion OAuth)*
+   - `NEXT_PUBLIC_GTM_ID` = `GTM-XXXXXXX` *(Google Tag Manager)*
+   - `NEXT_PUBLIC_GA_ID` = `G-XXXXXXXXXX` *(Google Analytics 4)*
 4. Haz clic en **Deploy** y ¡listo! Tu proyecto estara en linea.
+
+---
+
+### 4. Configurar Login con Google y GitHub (OAuth)
+- **Google Cloud Console** ([console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials)):
+  - Crea **OAuth Client ID** (tipo *Web application*).
+  - En **Authorized redirect URIs** agrega:
+    - `http://localhost:3000/api/auth/callback/google`
+    - `https://tu-app.vercel.app/api/auth/callback/google`
+  - Copia `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
+- **GitHub OAuth App** ([github.com/settings/developers](https://github.com/settings/developers)):
+  - Crea **New OAuth App**.
+  - En **Authorization callback URL** pon `https://tu-app.vercel.app/api/auth/callback/github` (o `http://localhost:3000/api/auth/callback/github` en local).
+  - Copia `GITHUB_CLIENT_ID` y `GITHUB_CLIENT_SECRET`.
+
+### 5. Configurar Google Tags (GTM / GA4)
+1. Crea un contenedor Web en [tagmanager.google.com](https://tagmanager.google.com) -> copia tu ID `GTM-XXXXXXX` en `NEXT_PUBLIC_GTM_ID`.
+2. (Opcional) Crea una propiedad en [analytics.google.com](https://analytics.google.com) -> copia tu ID `G-XXXXXXXXXX` en `NEXT_PUBLIC_GA_ID`.
+3. La app dispara automaticamente eventos de ecommerce (`login`, `add_to_cart`, `purchase`) hacia `window.dataLayer` y `window.gtag`.

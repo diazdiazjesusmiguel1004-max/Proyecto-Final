@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ShoppingBag, Check } from "lucide-react";
 import { useCart } from "./CartContext";
+import { trackAddToCart } from "@/lib/analytics";
 
 // Componente hoja "use client" aislado para interactividad (Sesion 11)
 export default function BotonAgregarCarrito({ producto, grande = false }) {
@@ -11,6 +12,7 @@ export default function BotonAgregarCarrito({ producto, grande = false }) {
 
   function manejarClick() {
     agregarAlCarrito(producto);
+    trackAddToCart(producto);
     setAgregado(true);
     setTimeout(() => setAgregado(false), 1400);
   }

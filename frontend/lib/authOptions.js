@@ -1,9 +1,22 @@
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
+import GitHubProvider from "next-auth/providers/github";
 import { API_SERVER } from "./api";
 
-// Configuracion central de NextAuth.js con cookies httpOnly y roles (Sesion 13)
+const OAUTH_SYNC_SECRET =
+  process.env.OAUTH_SYNC_SECRET || "techstore-oauth-sync-secret-2026";
+
+// Configuracion de NextAuth.js con Google, GitHub y Credenciales (Sesion 13)
 export const authOptions = {
   providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID || "configurar-en-env",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "configurar-en-env",
+    }),
+    GitHubProvider({
+      clientId: process.env.GITHUB_CLIENT_ID || "configurar-en-env",
+      clientSecret: process.env.GITHUB_CLIENT_SECRET || "configurar-en-env",
+    }),
     CredentialsProvider({
       name: "Credenciales TechStore",
       credentials: {
@@ -45,21 +58,56 @@ export const authOptions = {
   ],
   session: {
     strategy: "jwt",
-    maxAge: 60 * 60, // 1 hora, alineado con el JWT de Express
+    maxAge: 60 * 60, // 1 hora
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
+      // Login con Google o GitHub: sincronizamos el usuario en la BD del backend y obtenemos JWT
+      if (account && (account.provider === "google" || account.provider === "github")) {
+        try {
+          const res = await fetch(`${API_SERVER}/auth/oauth`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-oauth-secret": OAUTH_SYNC_SECRET,
+            },
+            body: JSON.stringify({
+              nombre: user?.name || token.name,
+              email: user?.email || token.email,
+              proveedor: account.provider,
+              avatar: user?.image || token.picture || "",
+            }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            token.id = data.usuario.id;
+            token.rol = data.usuario.rol;
+            token.accessToken = data.token;
+            token.proveedor = account.provider;
+            return token;
+          }
+        } catch (err) {
+          console.error("[NextAuth] Error sincronizando OAuth:", err.message);
+        }
+        token.rol = token.rol || "usuario";
+        token.proveedor = account.provider;
+        return token;
+      }
+
+      // Login clasico con correo y contrasena
       if (user) {
         token.id = user.id;
         token.rol = user.rol;
         token.accessToken = user.accessToken;
+        token.proveedor = "local";
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id;
-        session.user.rol = token.rol;
+        session.user.rol = token.rol || "usuario";
+        session.user.proveedor = token.proveedor || "local";
       }
       session.accessToken = token.accessToken;
       return session;

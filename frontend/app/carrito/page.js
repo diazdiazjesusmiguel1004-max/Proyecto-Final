@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Trash2, Plus, Minus, ShoppingBag, ArrowRight } from "lucide-react";
 import { useCart } from "@/components/CartContext";
 import { API_PUBLIC, formatearPrecio, resolverImagen } from "@/lib/api";
+import { trackPurchase } from "@/lib/analytics";
 
 // Estrategia CSR: carrito interactivo del usuario (Sesion 09 y 10)
 export default function CarritoPage() {
@@ -49,6 +50,7 @@ export default function CarritoPage() {
       if (!res.ok) {
         setMensaje({ tipo: "error", texto: data.error || "No se pudo crear el pedido" });
       } else {
+        trackPurchase(data);
         vaciarCarrito();
         setMensaje({
           tipo: "ok",
