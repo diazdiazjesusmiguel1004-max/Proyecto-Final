@@ -18,6 +18,7 @@ import { API_PUBLIC, formatearPrecio } from "@/lib/api";
 export default function AdminPage() {
   const { data: session } = useSession();
   const [productos, setProductos] = useState([]);
+  const [pedidos, setPedidos] = useState([]);
   const [sistema, setSistema] = useState(null);
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(true);
@@ -36,15 +37,27 @@ export default function AdminPage() {
   async function cargarDatos() {
     setCargando(true);
     try {
-      const [resProd, resSis] = await Promise.all([
+      const peticiones = [
         fetch(`${API_PUBLIC}/productos?limit=50`),
         fetch(`${API_PUBLIC}/sistema/estado`),
-      ]);
-      if (resProd.ok) {
+      ];
+      if (session?.accessToken) {
+        peticiones.push(
+          fetch(`${API_PUBLIC}/pedidos`, {
+            headers: { Authorization: `Bearer ${session.accessToken}` },
+          })
+        );
+      }
+      const [resProd, resSis, resPed] = await Promise.all(peticiones);
+      if (resProd?.ok) {
         const d = await resProd.json();
         setProductos(d.datos || []);
       }
-      if (resSis.ok) setSistema(await resSis.json());
+      if (resSis?.ok) setSistema(await resSis.json());
+      if (resPed?.ok) {
+        const pData = await resPed.json();
+        setPedidos(pData.datos || []);
+      }
     } finally {
       setCargando(false);
     }
@@ -52,7 +65,24 @@ export default function AdminPage() {
 
   useEffect(() => {
     cargarDatos();
-  }, []);
+  }, [session?.accessToken]);
+
+  async function cambiarEstadoPedido(pedidoId, nuevoEstado) {
+    const res = await fetch(`${API_PUBLIC}/pedidos/${pedidoId}/estado`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+      body: JSON.stringify({ estado: nuevoEstado }),
+    });
+    if (res.ok) {
+      setMensaje(`Estado del pedido actualizado a "${nuevoEstado}".`);
+      cargarDatos();
+    } else {
+      setMensaje("No se pudo actualizar el estado del pedido.");
+    }
+  }
 
   async function crearProducto(e) {
     e.preventDefault();
@@ -429,6 +459,67 @@ export default function AdminPage() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Gestion de Pedidos de Clientes */}
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h2 className="text-base font-bold text-slate-900">
+            Pedidos de clientes ({pedidos.length})
+          </h2>
+        </div>
+
+        {pedidos.length === 0 ? (
+          <p className="p-6 text-sm text-slate-500">
+            Aun no hay pedidos registrados en la tienda.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-50 text-xs text-slate-500 uppercase">
+                <tr>
+                  <th className="px-5 py-3">Cliente</th>
+                  <th className="px-4 py-3">Items</th>
+                  <th className="px-4 py-3">Total</th>
+                  <th className="px-4 py-3">Estado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {pedidos.map((ped) => (
+                  <tr key={ped._id} className="hover:bg-slate-50/70">
+                    <td className="px-5 py-3.5">
+                      <p className="font-medium text-slate-900">{ped.usuarioNombre}</p>
+                      <p className="text-xs text-slate-500">{ped.usuarioEmail}</p>
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-slate-600">
+                      {ped.items.map((i, idx) => (
+                        <div key={idx}>
+                          {i.cantidad}x {i.nombre}
+                        </div>
+                      ))}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono font-semibold text-slate-900">
+                      {formatearPrecio(ped.total)}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <select
+                        value={ped.estado}
+                        onChange={(e) => cambiarEstadoPedido(ped._id, e.target.value)}
+                        className="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-medium bg-white cursor-pointer"
+                      >
+                        <option value="pendiente">pendiente</option>
+                        <option value="confirmado">confirmado</option>
+                        <option value="enviado">enviado</option>
+                        <option value="entregado">entregado</option>
+                        <option value="cancelado">cancelado</option>
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ const path = require("path");
 
 const { requestLogger } = require("./middlewares/requestLogger");
 const { errorHandler } = require("./middlewares/errorHandler");
+const { uploadsDir } = require("./middlewares/upload");
 
 const authRoutes = require("./routes/auth.routes");
 const productosRoutes = require("./routes/productos.routes");
@@ -30,14 +31,16 @@ const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:3000")
 app.use(
   cors({
     origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes("*")) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        allowedOrigins.includes("*") ||
+        origin === "http://localhost:3000" ||
+        origin.endsWith(".vercel.app")
+      ) {
         return cb(null, true);
       }
-      // Permitir previews de Vercel en desarrollo/despliegue
-      if (origin.endsWith(".vercel.app")) {
-        return cb(null, true);
-      }
-      return cb(null, true);
+      return cb(new Error("Origen no permitido por politica CORS"));
     },
     credentials: true,
   })
@@ -48,8 +51,8 @@ app.use(cookieParser());
 app.use(morgan("dev"));
 app.use(requestLogger);
 
-// Servir archivos subidos de manera estatica (Sesion 04)
-app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
+// Servir archivos subidos desde el mismo directorio de Multer (local y Vercel)
+app.use("/uploads", express.static(uploadsDir));
 
 // Ruta raiz informativa
 app.get("/", (req, res) => {

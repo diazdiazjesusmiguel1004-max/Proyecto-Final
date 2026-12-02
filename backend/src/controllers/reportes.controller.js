@@ -59,7 +59,13 @@ async function exportarProductosCSV(req, res, next) {
 async function descargarLogEventos(req, res, next) {
   try {
     if (!fs.existsSync(logFile)) {
-      return res.status(404).json({ error: "Aun no existen eventos registrados" });
+      fs.mkdirSync(require("path").dirname(logFile), { recursive: true });
+      const lineaInicial = JSON.stringify({
+        fecha: new Date().toISOString(),
+        tipo: "sistema:log_inicializado",
+        detalle: { solicitadoPor: req.usuario?.email || "admin" },
+      });
+      fs.writeFileSync(logFile, lineaInicial + "\n", "utf8");
     }
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Content-Disposition", 'attachment; filename="eventos.log"');

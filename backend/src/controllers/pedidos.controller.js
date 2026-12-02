@@ -34,36 +34,53 @@ async function crearPedido(req, res, next) {
       return res.status(400).json({ error: "Ingresa una direccion de entrega valida" });
     }
 
-    const total = items.reduce(
-      (acc, item) => acc + Number(item.precio) * Number(item.cantidad),
-      0
-    );
-
-    const payload = {
-      usuarioId: req.usuario.id,
-      usuarioNombre: req.usuario.nombre,
-      usuarioEmail: req.usuario.email,
-      items: items.map((i) => ({
-        productoId: i.productoId || i._id,
-        nombre: i.nombre,
-        precio: Number(i.precio),
-        cantidad: Number(i.cantidad),
-      })),
-      total: Number(total.toFixed(2)),
-      estado: "confirmado",
-      direccion: direccion.trim(),
-    };
-
     if (isMongoConnected()) {
-      const nuevo = await Pedido.create(payload);
-      // Descontar stock
-      for (const item of payload.items) {
-        if (item.productoId.match(/^[0-9a-fA-F]{24}$/)) {
-          await Producto.findByIdAndUpdate(item.productoId, {
-            $inc: { stock: -item.cantidad },
+      const itemsVerificados = [];
+      let totalReal = 0;
+
+      // Validar existencia, stock suficiente y precio real en MongoDB Atlas
+      for (const item of items) {
+        const prodId = String(item.productoId || item._id || "");
+        const cantidad = Math.max(1, Math.floor(Number(item.cantidad) || 0));
+        if (!prodId.match(/^[0-9a-fA-F]{24}$/)) {
+          return res.status(400).json({ error: `Producto invalido en el carrito: ${item.nombre || prodId}` });
+        }
+
+        const prod = await Producto.findById(prodId);
+        if (!prod) {
+          return res.status(404).json({ error: `Producto no encontrado: ${item.nombre || prodId}` });
+        }
+        if (prod.stock < cantidad) {
+          return res.status(400).json({
+            error: `Stock insuficiente para "${prod.nombre}" (disponibles: ${prod.stock})`,
           });
         }
+
+        itemsVerificados.push({
+          productoId: String(prod._id),
+          nombre: prod.nombre,
+          precio: prod.precio,
+          cantidad,
+        });
+        totalReal += prod.precio * cantidad;
       }
+
+      const nuevo = await Pedido.create({
+        usuarioId: req.usuario.id,
+        usuarioNombre: req.usuario.nombre,
+        usuarioEmail: req.usuario.email,
+        items: itemsVerificados,
+        total: Number(totalReal.toFixed(2)),
+        estado: "confirmado",
+        direccion: direccion.trim(),
+      });
+
+      for (const item of itemsVerificados) {
+        await Producto.findByIdAndUpdate(item.productoId, {
+          $inc: { stock: -item.cantidad },
+        });
+      }
+
       storeEvents.emit("pedido:creado", {
         id: nuevo._id,
         usuario: req.usuario.email,
@@ -72,21 +89,50 @@ async function crearPedido(req, res, next) {
       return res.status(201).json(nuevo);
     }
 
+    // Modo respaldo local JSON con validacion real de precio y stock
     const store = await leerStore();
+    const itemsVerificados = [];
+    let totalReal = 0;
+
+    for (const item of items) {
+      const prodId = String(item.productoId || item._id || "");
+      const cantidad = Math.max(1, Math.floor(Number(item.cantidad) || 0));
+      const prod = store.productos.find((p) => p._id === prodId);
+      if (!prod) {
+        return res.status(404).json({ error: `Producto no encontrado: ${item.nombre || prodId}` });
+      }
+      if (prod.stock < cantidad) {
+        return res.status(400).json({
+          error: `Stock insuficiente para "${prod.nombre}" (disponibles: ${prod.stock})`,
+        });
+      }
+      itemsVerificados.push({
+        productoId: prod._id,
+        nombre: prod.nombre,
+        precio: prod.precio,
+        cantidad,
+      });
+      totalReal += prod.precio * cantidad;
+    }
+
+    for (const item of itemsVerificados) {
+      const prod = store.productos.find((p) => p._id === item.productoId);
+      if (prod) prod.stock -= item.cantidad;
+    }
+
     const now = new Date().toISOString();
     const nuevo = {
       _id: generarId("ped"),
-      ...payload,
+      usuarioId: req.usuario.id,
+      usuarioNombre: req.usuario.nombre,
+      usuarioEmail: req.usuario.email,
+      items: itemsVerificados,
+      total: Number(totalReal.toFixed(2)),
+      estado: "confirmado",
+      direccion: direccion.trim(),
       createdAt: now,
       updatedAt: now,
     };
-
-    for (const item of payload.items) {
-      const prod = store.productos.find((p) => p._id === item.productoId);
-      if (prod) {
-        prod.stock = Math.max(0, prod.stock - item.cantidad);
-      }
-    }
 
     store.pedidos.unshift(nuevo);
     await guardarStore(store);
