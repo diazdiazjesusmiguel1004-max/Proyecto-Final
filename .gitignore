@@ -6,9 +6,10 @@ node_modules/
 .env.local
 .env*.local
 
-# Builds de Next.js
+# Builds de Next.js y Vercel
 .next/
 out/
+.vercel/
 
 # Logs y archivos temporales
 *.log

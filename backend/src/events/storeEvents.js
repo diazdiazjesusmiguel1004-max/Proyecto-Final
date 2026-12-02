@@ -1,12 +1,15 @@
 const { EventEmitter } = require("events");
 const fs = require("fs/promises");
 const path = require("path");
+const os = require("os");
 
 // Modulo nativo events (Sesiones 01 y 02) + fs/promises (Sesion 03)
 class StoreEventEmitter extends EventEmitter {}
 const storeEvents = new StoreEventEmitter();
 
-const logsDir = path.join(__dirname, "..", "..", "logs");
+const logsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), "techstore-logs")
+  : path.join(__dirname, "..", "..", "logs");
 const logFile = path.join(logsDir, "eventos.log");
 
 async function registrarEvento(tipo, detalle) {

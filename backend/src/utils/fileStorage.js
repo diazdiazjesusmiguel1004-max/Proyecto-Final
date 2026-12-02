@@ -1,9 +1,12 @@
 const fs = require("fs/promises");
 const path = require("path");
+const os = require("os");
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 
-const dataDir = path.join(__dirname, "..", "..", "data");
+const dataDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), "techstore-data")
+  : path.join(__dirname, "..", "..", "data");
 const storePath = path.join(dataDir, "store.json");
 
 const PRODUCTOS_INICIALES = [

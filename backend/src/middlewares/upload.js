@@ -1,11 +1,18 @@
 const multer = require("multer");
+const fs = require("fs");
 const path = require("path");
+const os = require("os");
 const crypto = require("crypto");
+
+const uploadsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), "techstore-uploads")
+  : path.join(__dirname, "..", "..", "uploads");
 
 // Subida de archivos por streaming con multer (Sesion 03)
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, path.join(__dirname, "..", "..", "uploads"));
+    fs.mkdirSync(uploadsDir, { recursive: true });
+    cb(null, uploadsDir);
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase() || ".png";
