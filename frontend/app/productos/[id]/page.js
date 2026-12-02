@@ -5,6 +5,28 @@ import BadgeEstado from "@/components/BadgeEstado";
 import BotonAgregarCarrito from "@/components/BotonAgregarCarrito";
 import { API_SERVER, formatearPrecio, resolverImagen } from "@/lib/api";
 
+// Meta tags dinamicos SEO + OpenGraph por producto (Lab 14 - Optimizacion y SEO)
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  try {
+    const res = await fetch(`${API_SERVER}/productos/${id}`, { cache: "no-store" });
+    if (!res.ok) return { title: "Producto no encontrado" };
+    const p = await res.json();
+    return {
+      title: p.nombre,
+      description: p.descripcion,
+      openGraph: {
+        title: `${p.nombre} — S/ ${Number(p.precio).toFixed(2)}`,
+        description: p.descripcion,
+        images: [{ url: resolverImagen(p.imagen), alt: p.nombre }],
+        type: "website",
+      },
+    };
+  } catch {
+    return { title: "Detalle de Producto" };
+  }
+}
+
 // Ruta dinamica [id] con await params (Next.js 15) y estrategia SSR (cache: "no-store") (Sesion 10)
 export default async function DetalleProductoPage({ params }) {
   const { id } = await params;

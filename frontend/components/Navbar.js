@@ -17,6 +17,7 @@ export default function Navbar() {
     { href: "/", label: "Inicio" },
     { href: "/productos", label: "Catalogo" },
     { href: "/nosotros", label: "Nosotros" },
+    { href: "/contacto", label: "Contacto" },
   ];
 
   const activo = (href) =>

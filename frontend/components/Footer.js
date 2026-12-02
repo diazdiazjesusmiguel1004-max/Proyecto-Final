@@ -20,6 +20,9 @@ export default function Footer() {
           <Link href="/nosotros" className="hover:text-teal-700">
             Nosotros
           </Link>
+          <Link href="/contacto" className="hover:text-teal-700">
+            Contacto
+          </Link>
           <Link href="/carrito" className="hover:text-teal-700">
             Carrito
           </Link>

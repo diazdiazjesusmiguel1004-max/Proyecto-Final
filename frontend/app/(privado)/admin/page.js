@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
   Plus,
+  Pencil,
   Trash2,
   Download,
   FileArchive,
@@ -13,13 +14,14 @@ import {
 } from "lucide-react";
 import { API_PUBLIC, formatearPrecio } from "@/lib/api";
 
-// Panel Admin: CRUD completo, Multer upload, Streams CSV/Gzip y monitoreo OS (S02-S07 + S13)
+// Panel Admin: CRUD completo (GET/POST/PUT/DELETE), Multer upload, Streams CSV/Gzip y monitoreo OS
 export default function AdminPage() {
   const { data: session } = useSession();
   const [productos, setProductos] = useState([]);
   const [sistema, setSistema] = useState(null);
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(true);
+  const [editandoId, setEditandoId] = useState(null);
 
   const [form, setForm] = useState({
     nombre: "",
@@ -73,8 +75,13 @@ export default function AdminPage() {
         }
       }
 
-      const res = await fetch(`${API_PUBLIC}/productos`, {
-        method: "POST",
+      const url = editandoId
+        ? `${API_PUBLIC}/productos/${editandoId}`
+        : `${API_PUBLIC}/productos`;
+      const method = editandoId ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session.accessToken}`,
@@ -83,7 +90,7 @@ export default function AdminPage() {
           ...form,
           precio: Number(form.precio),
           stock: Number(form.stock),
-          imagen: imagenUrl,
+          ...(archivoImagen || !editandoId ? { imagen: imagenUrl } : {}),
         }),
       });
       const data = await res.json();
@@ -91,7 +98,12 @@ export default function AdminPage() {
         setMensaje(`Error: ${data.error}`);
         return;
       }
-      setMensaje(`Producto "${data.nombre}" creado correctamente (201 Created).`);
+      setMensaje(
+        editandoId
+          ? `Producto "${data.nombre}" actualizado correctamente (200 OK).`
+          : `Producto "${data.nombre}" creado correctamente (201 Created).`
+      );
+      setEditandoId(null);
       setForm({
         nombre: "",
         descripcion: "",
@@ -103,8 +115,21 @@ export default function AdminPage() {
       setArchivoImagen(null);
       cargarDatos();
     } catch {
-      setMensaje("Error de red al crear producto");
+      setMensaje("Error de red al guardar producto");
     }
+  }
+
+  function seleccionarParaEditar(p) {
+    setEditandoId(p._id);
+    setForm({
+      nombre: p.nombre,
+      descripcion: p.descripcion || "",
+      precio: String(p.precio),
+      categoria: p.categoria,
+      stock: String(p.stock),
+      destacado: Boolean(p.destacado),
+    });
+    setMensaje(`Editando: ${p.nombre}`);
   }
 
   async function eliminarProducto(id) {
@@ -225,10 +250,35 @@ export default function AdminPage() {
           onSubmit={crearProducto}
           className="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-6 space-y-4 h-fit"
         >
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <Plus className="w-4 h-4 text-teal-700" />
-            Nuevo producto
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              {editandoId ? (
+                <Pencil className="w-4 h-4 text-teal-700" />
+              ) : (
+                <Plus className="w-4 h-4 text-teal-700" />
+              )}
+              {editandoId ? "Editar producto" : "Nuevo producto"}
+            </h2>
+            {editandoId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditandoId(null);
+                  setForm({
+                    nombre: "",
+                    descripcion: "",
+                    precio: "",
+                    categoria: "Perifericos",
+                    stock: "10",
+                    destacado: true,
+                  });
+                }}
+                className="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+              >
+                Cancelar
+              </button>
+            )}
+          </div>
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Nombre</label>
@@ -316,7 +366,7 @@ export default function AdminPage() {
             type="submit"
             className="w-full py-2.5 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-teal-700 transition cursor-pointer"
           >
-            Guardar producto
+            {editandoId ? "Actualizar producto" : "Guardar producto"}
           </button>
         </form>
 
@@ -354,7 +404,15 @@ export default function AdminPage() {
                         {formatearPrecio(p.precio)}
                       </td>
                       <td className="px-4 py-3.5 font-mono">{p.stock}</td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => seleccionarParaEditar(p)}
+                          className="p-1.5 rounded-md text-slate-400 hover:text-teal-700 hover:bg-teal-50 cursor-pointer mr-1"
+                          title="Editar producto"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => eliminarProducto(p._id)}
