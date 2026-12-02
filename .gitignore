@@ -18,6 +18,12 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 backend/data/store.json
 
+# Documentos locales e informes (no subir al repositorio)
+*.docx
+docs/capturas_vscode/
+docs/tomar_capturas_reales.py
+tomar_capturas_reales.bat
+
 # OS
 .DS_Store
 Thumbs.db
